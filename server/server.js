@@ -1,6 +1,44 @@
-const express = require("express");
+import express from "express";
+import auth from "./routes/auth.js";
+
 const app = express();
 
-app.get("/", (_req, res) => res.send("API is running"));
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
 
-app.listen(3000, () => console.log("API listening at http://localhost:3000"));
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization",
+    );
+  }
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
+
+app.use(express.json());
+app.use("/api/auth", auth);
+
+app.get("/", (_req, res) => {
+  res.send("API is running");
+});
+
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is missing from server");
+}
+
+app.listen(3000, () => {
+  console.log("API listening at http://localhost:3000");
+});

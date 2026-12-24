@@ -1,7 +1,22 @@
+import { useState } from "react";
+import SignUp from "./components/signUp";
+import HomePage from "./components/homePage";
+import { BrowserRouter, Routes, Route } from "react-router";
+
 export default function App() {
+  const [userToken, setUserToken] = useState("");
+
   return (
-    <div>
-      <h1 className="text-red-500"> hello</h1>
-    </div>
+    <BrowserRouter>
+      <div className="flex items-center justify-center h-screen w-screen">
+        <Routes>
+          <Route
+            path="/register"
+            element={<SignUp setUserToken={setUserToken} />}
+          />
+          <Route path="/" element={<HomePage />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
   );
 }
