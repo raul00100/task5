@@ -67,4 +67,58 @@ auth.post("/register", async (req, res) => {
   }
 });
 
+auth.post("/login", async (req, res) => {
+  const { email, password } = req.body ?? {};
+
+  if (!email || !password) {
+    return res.status(400).json({
+      error: "Email and password are required",
+    });
+  }
+  if (
+    typeof email !== "string" ||
+    email.trim() === "" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  ) {
+    return res.status(400).json({ error: "Enter a valid email address." });
+  }
+
+  if (typeof password !== "string" || password.length < 1) {
+    return res.status(400).json({
+      error: "Password must not be empty",
+    });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() },
+    });
+
+    const passwordMatches =
+      user && (await bcrypt.compare(password, user.password));
+
+    if (!passwordMatches) {
+      return res.status(401).json({ error: "Invalide email or password" });
+    }
+
+    const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
+
+    return res.status(200).json({
+      message: "Sign in",
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        status: user.status,
+      },
+      token,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not sign in" });
+  }
+});
+
 export default auth;

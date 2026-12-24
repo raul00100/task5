@@ -1,5 +1,6 @@
 import { useState } from "react";
-import SignUp from "./components/signUp";
+import Register from "./components/register";
+import Login from "./components/login";
 import HomePage from "./components/homePage";
 import { BrowserRouter, Routes, Route } from "react-router";
 
@@ -12,7 +13,11 @@ export default function App() {
         <Routes>
           <Route
             path="/register"
-            element={<SignUp setUserToken={setUserToken} />}
+            element={<Register setUserToken={setUserToken} />}
+          />
+          <Route
+            path="/login"
+            element={<Login setUserToken={setUserToken} />}
           />
           <Route path="/" element={<HomePage />} />
         </Routes>

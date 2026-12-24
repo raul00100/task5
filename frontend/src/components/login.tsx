@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 type Props = {
   setUserToken: React.Dispatch<React.SetStateAction<string>>;
@@ -7,9 +8,8 @@ type Props = {
 
 const inputStyle = "border border-black mt-1 mb-3 rounded-md px-2 py-1";
 
-export default function SignUp({ setUserToken }: Props) {
+export default function Login({ setUserToken }: Props) {
   const [formData, setFormData] = useState({
-    name: "",
     email: "",
     password: "",
   });
@@ -29,15 +29,14 @@ export default function SignUp({ setUserToken }: Props) {
         throw new Error("API URL is not configured");
       }
 
-      if (!formData.name || !formData.email || !formData.password) {
+      if (!formData.email || !formData.password) {
         throw new Error("All input field are required");
       }
 
-      const response = await fetch(`${api}/api/auth/register`, {
+      const response = await fetch(`${api}/api/auth/login`, {
         method: "POST",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify({
-          name: formData.name,
           email: formData.email,
           password: formData.password,
         }),
@@ -46,7 +45,7 @@ export default function SignUp({ setUserToken }: Props) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to sign up");
+        throw new Error(data.error || "Failed to log in");
       }
 
       setUserToken(data.token);
@@ -64,19 +63,7 @@ export default function SignUp({ setUserToken }: Props) {
       className="flex flex-col border-2 border-black rounded-2xl w-150 h-110 p-10"
       onSubmit={handleSignUp}
     >
-      <h1 className="text-xl font-medium mb-7 text-center ">Sign up</h1>
-
-      <label htmlFor="name">Name</label>
-      <input
-        type="text"
-        name="name"
-        id="name"
-        placeholder="Alex"
-        value={formData.name}
-        onChange={handleChange}
-        className={`${inputStyle}`}
-        required
-      />
+      <h1 className="text-xl font-medium mb-7 text-center ">Welcome back</h1>
 
       <label htmlFor="email">Email</label>
       <input
@@ -106,10 +93,17 @@ export default function SignUp({ setUserToken }: Props) {
         type="submit"
         className="border border-black rounded-md py-1.5 mt-3 cursor-pointer hover:bg-black hover:text-white transition-all"
       >
-        Create an account
+        Log in
       </button>
 
       {error && <p className="text-red-500 mt-2">{error}</p>}
+
+      <Link
+        to="/register"
+        className="text-center underline hover:font-medium mt-auto"
+      >
+        Dont have an account? Create one!{" "}
+      </Link>
     </form>
   );
 }
