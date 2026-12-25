@@ -38,7 +38,7 @@ export default function App() {
 
         if (cancelled) return;
 
-        if (response.status === 401) {
+        if (response.status === 401 || response.status === 403) {
           setStatus("unauthenticated");
           setUserToken("");
           localStorage.removeItem("userToken");
@@ -84,7 +84,7 @@ export default function App() {
               status === "checking" ? (
                 <p>Checking session...</p>
               ) : status === "authenticated" ? (
-                <HomePage />
+                <HomePage userToken={userToken} />
               ) : status === "error" ? (
                 <p>{error}</p>
               ) : (

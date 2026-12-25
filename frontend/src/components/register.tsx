@@ -44,11 +44,12 @@ export default function Register({ setUserToken }: Props) {
         }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.error || "Failed to sign up");
+        const body: { error?: string } = await response.json();
+        throw new Error(body.error ?? "Failed to sign up");
       }
+
+      const data: { token: string } = await response.json();
 
       setUserToken(data.token);
       localStorage.setItem("userToken", data.token);

@@ -42,11 +42,12 @@ export default function Login({ setUserToken }: Props) {
         }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.error || "Failed to log in");
+        const body: { error?: string } = await response.json();
+        throw new Error(body.error ?? "Failed to log in");
       }
+
+      const data: { token: string } = await response.json();
 
       setUserToken(data.token);
       localStorage.setItem("userToken", data.token);

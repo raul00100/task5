@@ -1,5 +1,6 @@
 import express from "express";
 import auth from "./routes/auth.js";
+import users from "./routes/users.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 app.use("/api/auth", auth);
+app.use("/api/users", users);
 
 app.get("/", (_req, res) => {
   res.send("API is running");
