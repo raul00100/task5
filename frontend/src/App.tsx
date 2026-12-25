@@ -1,11 +1,70 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Register from "./components/register";
 import Login from "./components/login";
 import HomePage from "./components/homePage";
 import { BrowserRouter, Routes, Route } from "react-router";
+import { Navigate } from "react-router";
+
+type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
 
 export default function App() {
-  const [userToken, setUserToken] = useState("");
+  const [userToken, setUserToken] = useState(
+    () => localStorage.getItem("userToken") ?? "",
+  );
+  const [status, setStatus] = useState<AuthStatus>("checking");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const api = import.meta.env.VITE_API_URL;
+
+    async function checkAuth() {
+      if (!userToken) {
+        setStatus("unauthenticated");
+        return;
+      }
+
+      setStatus("checking");
+      try {
+        if (!api) {
+          throw new Error("API URL is not configured");
+        }
+
+        const response = await fetch(`${api}/api/auth/me`, {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        });
+
+        if (cancelled) return;
+
+        if (response.status === 401) {
+          setStatus("unauthenticated");
+          setUserToken("");
+          localStorage.removeItem("userToken");
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(`Session check failed (${response.status})`);
+        }
+
+        setStatus("authenticated");
+      } catch (error) {
+        if (cancelled) return;
+        setError(
+          error instanceof Error ? error.message : "Could not verify session",
+        );
+        setStatus("error");
+      }
+    }
+
+    void checkAuth();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userToken]);
 
   return (
     <BrowserRouter>
@@ -19,7 +78,20 @@ export default function App() {
             path="/login"
             element={<Login setUserToken={setUserToken} />}
           />
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={
+              status === "checking" ? (
+                <p>Checking session...</p>
+              ) : status === "authenticated" ? (
+                <HomePage />
+              ) : status === "error" ? (
+                <p>{error}</p>
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
         </Routes>
       </div>
     </BrowserRouter>

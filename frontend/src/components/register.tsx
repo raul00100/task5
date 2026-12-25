@@ -51,7 +51,7 @@ export default function Register({ setUserToken }: Props) {
       }
 
       setUserToken(data.token);
-      localStorage.setItem("userToken", JSON.stringify(data.token));
+      localStorage.setItem("userToken", data.token);
       navigate("/");
     } catch (error) {
       setError(

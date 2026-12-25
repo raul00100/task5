@@ -121,4 +121,57 @@ auth.post("/login", async (req, res) => {
   }
 });
 
+async function checkAuth(req, res, next) {
+  const [structure, token] = (req.get("authorization") ?? "").split(/\s+/);
+
+  if (structure?.toLowerCase() !== "bearer" || !token) {
+    return res.status(401).json({ error: "Authetnication required" });
+  }
+
+  let payload;
+
+  try {
+    payload = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return res.status(401).json({ error: "Invalid or expired token" });
+  }
+
+  if (typeof payload === "string" || typeof payload.sub !== "string") {
+    return res.status(401).json({ error: "Invalid token" });
+  }
+
+  req.userId = payload.sub;
+
+  next();
+}
+
+auth.get("/me", checkAuth, async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        status: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(401).json({ error: "User no longer exists" });
+    }
+
+    if (user.status === "blocked") {
+      return res
+        .status(403)
+        .json({ error: "User with blocked status cannot access home page" });
+    }
+
+    return res.json({ user });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not load user" });
+  }
+});
+
 export default auth;
