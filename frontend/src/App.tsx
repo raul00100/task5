@@ -13,10 +13,10 @@ export default function App() {
   );
   const [status, setStatus] = useState<AuthStatus>("checking");
   const [error, setError] = useState("");
+  const [id, setId] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    const api = import.meta.env.VITE_API_URL;
 
     async function checkAuth() {
       if (!userToken) {
@@ -26,15 +26,14 @@ export default function App() {
 
       setStatus("checking");
       try {
-        if (!api) {
-          throw new Error("API URL is not configured");
-        }
-
-        const response = await fetch(`${api}/api/auth/me`, {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/auth/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
           },
-        });
+        );
 
         if (cancelled) return;
 
@@ -49,6 +48,9 @@ export default function App() {
           throw new Error(`Session check failed (${response.status})`);
         }
 
+        const data = await response.json();
+
+        setId(data.user.id);
         setStatus("authenticated");
       } catch (error) {
         if (cancelled) return;
@@ -84,7 +86,11 @@ export default function App() {
               status === "checking" ? (
                 <p>Checking session...</p>
               ) : status === "authenticated" ? (
-                <HomePage userToken={userToken} />
+                <HomePage
+                  userToken={userToken}
+                  setUserToken={setUserToken}
+                  id={id}
+                />
               ) : status === "error" ? (
                 <p>{error}</p>
               ) : (

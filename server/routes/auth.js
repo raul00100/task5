@@ -106,18 +106,26 @@ auth.post("/login", async (req, res) => {
         .json({ error: "User with blocked status cannot access home page" });
     }
 
+    const loggedInUser = await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        status: true,
+        lastLoginAt: true,
+        createdAt: true,
+      },
+    });
+
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
     return res.status(200).json({
       message: "Sign in",
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        status: user.status,
-      },
+      user: loggedInUser,
       token,
     });
   } catch (error) {

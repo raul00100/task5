@@ -22,25 +22,23 @@ export default function Login({ setUserToken }: Props) {
 
   async function handleSignUp(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const api = import.meta.env.VITE_API_URL;
 
     try {
-      if (!api) {
-        throw new Error("API URL is not configured");
-      }
-
       if (!formData.email || !formData.password) {
         throw new Error("All input field are required");
       }
 
-      const response = await fetch(`${api}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-        }),
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/auth/login`,
+        {
+          method: "POST",
+          headers: { "Content-type": "application/json" },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+          }),
+        },
+      );
 
       if (!response.ok) {
         const body: { error?: string } = await response.json();
