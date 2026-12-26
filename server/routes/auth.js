@@ -100,7 +100,7 @@ auth.post("/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
-    if (user.status === "blocked") {
+    if (user.isBlocked === true) {
       return res
         .status(403)
         .json({ error: "User with blocked status cannot access home page" });

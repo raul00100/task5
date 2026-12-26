@@ -27,6 +27,7 @@ export async function checkAuth(req, res, next) {
       name: true,
       email: true,
       status: true,
+      isBlocked: true,
     },
   });
 
@@ -34,7 +35,7 @@ export async function checkAuth(req, res, next) {
     return res.status(401).json({ error: "User no longer exists" });
   }
 
-  if (user.status === "blocked") {
+  if (user.isBlocked === true) {
     return res
       .status(403)
       .json({ error: "User with blocked status cannot access home page" });

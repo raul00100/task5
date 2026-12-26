@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import Register from "./components/register";
-import Login from "./components/login";
-import HomePage from "./components/homePage";
+import Register from "./pages/register";
+import Login from "./pages/login";
+import HomePage from "./pages/homePage";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { Navigate } from "react-router";
 
