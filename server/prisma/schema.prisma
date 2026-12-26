@@ -16,5 +16,6 @@ model User {
   lastLoginAt       DateTime?
   createdAt         DateTime  @default(now())
   verificationToken String?   @unique
+  verificationTokenExpiresAt DateTime?
   isBlocked Boolean @default(false)
 }

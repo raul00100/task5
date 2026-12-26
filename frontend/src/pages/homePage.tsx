@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import UserTable, { type User } from "../components/table";
 import DeleteUsers from "../components/toolbar";
 
@@ -12,9 +12,18 @@ type Props = {
 };
 
 export default function HomePage({ userToken, setUserToken, id }: Props) {
+  const location = useLocation();
   const [users, setUsers] = useState<User[]>();
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => {
+    const state = location.state;
+    return typeof state === "object" &&
+      state !== null &&
+      "notice" in state &&
+      typeof state.notice === "string"
+      ? state.notice
+      : "";
+  });
   const [selected, setSelected] = useState<string[]>([]);
   const navigate = useNavigate();
 
@@ -71,11 +80,7 @@ export default function HomePage({ userToken, setUserToken, id }: Props) {
         setUserToken={setUserToken}
       />
 
-      <UserTable
-        users={users}
-        selected={selected}
-        setSelected={setSelected}
-      />
+      <UserTable users={users} selected={selected} setSelected={setSelected} />
 
       <button
         onClick={() => {

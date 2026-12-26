@@ -9,6 +9,10 @@ const allowedOrigins = new Set([
   "http://127.0.0.1:5173",
 ]);
 
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.add(new URL(process.env.FRONTEND_URL).origin);
+}
+
 app.use((req, res, next) => {
   const origin = req.get("origin");
 

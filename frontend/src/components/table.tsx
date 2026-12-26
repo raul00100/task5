@@ -27,7 +27,7 @@ export default function UserTable({ users, selected, setSelected }: Props) {
       <table className="w-full min-w-max text-left [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2">
         <thead>
           <tr>
-            <th scope="col">Select</th>
+            <th scope="col"></th>
             <th scope="col">Name</th>
             <th scope="col">Email</th>
             <th scope="col">Last activity</th>

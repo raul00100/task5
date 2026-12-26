@@ -1,10 +1,52 @@
 import { Router } from "express";
+import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
 import jwt from "jsonwebtoken";
 import { checkAuth } from "../middleware/checkAuth.js";
 
 const auth = Router();
+const verificationTokenLifetimeMs = 24 * 60 * 60 * 1000;
+
+async function sendVerificationEmail(email, token) {
+  const { RESEND_API_KEY, RESEND_FROM_EMAIL, FRONTEND_URL } = process.env;
+
+  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL || !FRONTEND_URL) {
+    throw new Error(
+      "RESEND_API_KEY, RESEND_FROM_EMAIL, and FRONTEND_URL must be configured",
+    );
+  }
+
+  const verificationUrl = new URL("/verify", FRONTEND_URL);
+  if (!["http:", "https:"].includes(verificationUrl.protocol)) {
+    throw new Error("FRONTEND_URL must use HTTP or HTTPS");
+  }
+  verificationUrl.searchParams.set("token", token);
+  const escapedVerificationUrl = verificationUrl
+    .toString()
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM_EMAIL,
+      to: [email],
+      subject: "Verify your email address",
+      html: `<p>Confirm your email address:</p><p><a href="${escapedVerificationUrl}">Verify email</a></p><p>This link expires in 24 hours.</p>`,
+      text: `Verify your email address by visiting: ${verificationUrl.toString()}\n\nThis link expires in 24 hours.`,
+    }),
+  });
+
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Resend email request failed (${response.status}): ${details}`);
+  }
+}
 
 auth.post("/register", async (req, res) => {
   const { name, email, password } = req.body ?? {};
@@ -35,12 +77,20 @@ auth.post("/register", async (req, res) => {
 
   try {
     const hashedPassword = await bcrypt.hash(password, 12);
+    const verificationToken = randomBytes(32).toString("hex");
+    const verificationTokenHash = createHash("sha256")
+      .update(verificationToken)
+      .digest("hex");
 
     const user = await prisma.user.create({
       data: {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password: hashedPassword,
+        verificationToken: verificationTokenHash,
+        verificationTokenExpiresAt: new Date(
+          Date.now() + verificationTokenLifetimeMs,
+        ),
       },
       select: {
         id: true,
@@ -55,6 +105,10 @@ auth.post("/register", async (req, res) => {
       expiresIn: "1h",
     });
 
+    void sendVerificationEmail(user.email, verificationToken).catch((error) => {
+      console.error("Could not send verification email:", error);
+    });
+
     return res.status(201).json({ message: "Account created", user, token });
   } catch (error) {
     if (error.code === "P2002") {
@@ -65,6 +119,45 @@ auth.post("/register", async (req, res) => {
 
     console.error(error);
     return res.status(500).json({ error: "Could not create account" });
+  }
+});
+
+auth.post("/verify", async (req, res) => {
+  const { token } = req.body ?? {};
+
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+    return res
+      .status(400)
+      .json({ error: "A valid verification token is required" });
+  }
+
+  try {
+    const verificationTokenHash = createHash("sha256")
+      .update(token)
+      .digest("hex");
+    const result = await prisma.user.updateMany({
+      where: {
+        verificationToken: verificationTokenHash,
+        verificationTokenExpiresAt: { gt: new Date() },
+        status: "unverified",
+      },
+      data: {
+        status: "verified",
+        verificationToken: null,
+        verificationTokenExpiresAt: null,
+      },
+    });
+
+    if (result.count === 0) {
+      return res.status(400).json({
+        error: "This verification link is invalid, expired, or already used",
+      });
+    }
+
+    return res.json({ message: "Email verified successfully" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not verify email" });
   }
 });
 

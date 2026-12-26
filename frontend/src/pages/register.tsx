@@ -51,7 +51,11 @@ export default function Register({ setUserToken }: Props) {
 
       setUserToken(data.token);
       localStorage.setItem("userToken", data.token);
-      navigate("/");
+      navigate("/", {
+        state: {
+          notice: "Account created. A verification email is being sent.",
+        },
+      });
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "An unexpected error occurred",

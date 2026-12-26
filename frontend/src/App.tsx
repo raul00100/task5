@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Register from "./pages/register";
 import Login from "./pages/login";
 import HomePage from "./pages/homePage";
+import VerifyEmail from "./pages/verifyEmail";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { Navigate } from "react-router";
 
@@ -80,6 +81,7 @@ export default function App() {
             path="/login"
             element={<Login setUserToken={setUserToken} />}
           />
+          <Route path="/verify" element={<VerifyEmail />} />
           <Route
             path="/"
             element={
