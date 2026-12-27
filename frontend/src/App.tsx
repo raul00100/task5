@@ -71,7 +71,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex items-center justify-center h-screen w-screen">
+      <div className="flex min-h-screen w-full min-w-0 items-center justify-center">
         <Routes>
           <Route
             path="/register"

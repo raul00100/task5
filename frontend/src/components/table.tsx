@@ -26,68 +26,105 @@ export default function UserTable({ users, selected, setSelected }: Props) {
   const selectedAll =
     userIds.length > 0 && userIds.every((id) => selected.includes(id));
 
-  const sortedUsersDefault = users?.sort(
+  const sortedUsersDefault = [...(users ?? [])].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 
   return (
-    <div className="w-full max-w-6xl overflow-x-auto">
-      <table className="w-full min-w-max text-left [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2">
-        <thead>
-          <tr>
-            <th scope="col">
+    <div className="w-full overflow-x-auto">
+      <table className="w-full min-w-190 text-left text-sm">
+        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-slate-200">
+            <th scope="col" className="w-12 px-4 py-3 sm:px-6">
               <input
                 type="checkbox"
                 checked={selectedAll}
                 onChange={(event) =>
                   setSelected(event.target.checked ? [...userIds] : [])
                 }
+                className="h-4 w-4 cursor-pointer accent-slate-900"
               />
             </th>
-            <th scope="col">Name</th>
-            <th scope="col">Email</th>
-            <th scope="col">Last activity</th>
-            <th scope="col">Registered</th>
-            <th scope="col">Status</th>
+            <th scope="col" className="px-4 py-3 font-medium sm:px-6">
+              Name
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium sm:px-6">
+              Email
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium sm:px-6">
+              Last activity
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium sm:px-6">
+              Registered
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium sm:px-6">
+              Status
+            </th>
           </tr>
         </thead>
-        <tbody>
-          {sortedUsersDefault?.map((user) => (
-            <tr key={user.id}>
-              <td>
+        <tbody className="divide-y divide-slate-100">
+          {sortedUsersDefault.map((user) => (
+            <tr key={user.id} className="transition-colors hover:bg-slate-50">
+              <td className="px-4 py-4 sm:px-6">
                 <input
                   type="checkbox"
                   checked={selected.includes(user.id)}
                   onChange={(event) =>
-                    setSelected((current) =>
-                      event.target.checked
-                        ? [...current, user.id]
-                        : selected.filter((id) => user.id !== id),
-                    )
+                    setSelected((current) => {
+                      if (event.target.checked) {
+                        return current.includes(user.id)
+                          ? current
+                          : [...current, user.id];
+                      }
+                      return current.filter((id) => id !== user.id);
+                    })
                   }
+                  className="h-4 w-4 cursor-pointer accent-slate-900"
                 />
               </td>
-              <td>{user.name}</td>
-              <td>{user.email}</td>
-              <td>
+              <td className="px-4 py-4 font-medium text-slate-900 sm:px-6">
+                {user.name}
+              </td>
+              <td className="px-4 py-4 text-slate-600 sm:px-6">{user.email}</td>
+              <td className="px-4 py-4 text-slate-600 sm:px-6">
                 {user.lastLoginAt
                   ? dateFormatter.format(new Date(user.lastLoginAt))
                   : "Never"}
               </td>
-              <td>
+              <td className="px-4 py-4 text-slate-600 sm:px-6">
                 {user.createdAt
                   ? dateFormatter.format(new Date(user.createdAt))
                   : "Never"}
               </td>
-              <td>
-                {user.isBlocked
-                  ? "Blocked"
-                  : user.status === "unverified"
-                    ? "Not verified"
-                    : "Verified"}
+              <td className="px-4 py-4 sm:px-6">
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                    user.isBlocked
+                      ? "text-red-700"
+                      : user.status === "unverified"
+                        ? "text-amber-700"
+                        : "text-emerald-700"
+                  }`}
+                >
+                  {user.isBlocked
+                    ? "Blocked"
+                    : user.status === "unverified"
+                      ? "Not verified"
+                      : "Verified"}
+                </span>
               </td>
             </tr>
           ))}
+          {sortedUsersDefault.length === 0 && (
+            <tr>
+              <td
+                colSpan={6}
+                className="px-6 py-12 text-center text-sm text-slate-500"
+              >
+                {users ? "No users to display." : "Loading users…"}
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

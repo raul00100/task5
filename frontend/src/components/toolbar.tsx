@@ -1,4 +1,4 @@
-import { Trash, UserX, LockOpen } from "lucide-react";
+import { LockOpen, Trash2, UserX } from "lucide-react";
 import { useNavigate } from "react-router";
 
 type Props = {
@@ -47,15 +47,16 @@ export default function ToolBar({
 }: Props) {
   const navigate = useNavigate();
 
-  function hadnleLogOut() {
+  function handleLogOut() {
     setUserToken("");
     localStorage.removeItem("userToken");
     navigate("/login", { replace: true });
-    return;
   }
 
   async function handleDelete() {
     try {
+      setError("");
+      setMessage("");
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/users/delete`,
         userRequestOptions("DELETE", userToken, selected),
@@ -64,7 +65,7 @@ export default function ToolBar({
       await ensureResponseOk(response, "Failed to delete user(s)");
 
       if (selected.includes(id)) {
-        hadnleLogOut();
+        handleLogOut();
       }
 
       loadUsers();
@@ -77,6 +78,8 @@ export default function ToolBar({
 
   async function handleUnverified() {
     try {
+      setError("");
+      setMessage("");
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/users/delete/unverified`,
         userRequestOptions("DELETE", userToken),
@@ -87,7 +90,7 @@ export default function ToolBar({
       const data: { currentUserDeleted: boolean } = await response.json();
 
       if (data.currentUserDeleted) {
-        hadnleLogOut();
+        handleLogOut();
       }
 
       loadUsers();
@@ -100,6 +103,8 @@ export default function ToolBar({
 
   async function handleBlock() {
     try {
+      setError("");
+      setMessage("");
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/users/block`,
         userRequestOptions("PATCH", userToken, selected),
@@ -108,7 +113,7 @@ export default function ToolBar({
       await ensureResponseOk(response, "Failed to block the user(s)");
 
       if (selected.includes(id)) {
-        hadnleLogOut();
+        handleLogOut();
       }
 
       loadUsers();
@@ -142,42 +147,50 @@ export default function ToolBar({
   }
 
   const disabledButton = selected.length === 0;
+  const baseButtonClass =
+    "inline-flex h-11 cursor-pointer items-center justify-center rounded-md border px-3 text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-300/50 disabled:cursor-not-allowed disabled:opacity-50";
+  const iconButtonClass =
+    "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-300/50 disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
-    <div className="flex flex-row items-center gap-5">
+    <div className="flex flex-wrap items-center gap-4">
       <button
-        onClick={handleDelete}
+        type="button"
+        onClick={() => void handleDelete()}
         title="Delete selected users"
         disabled={disabledButton}
-        className={`p-2 rounded-md text-white  transition-all ${disabledButton ? "cursor-not-allowed bg-red-300" : "cursor-pointer bg-red-500 hover:bg-red-700 "}`}
+        className={`${iconButtonClass} border-red-200 bg-white text-red-600 hover:bg-red-50`}
       >
-        <Trash />
+        <Trash2 size={16} />
       </button>
 
       <button
-        onClick={handleUnverified}
+        type="button"
+        onClick={() => void handleUnverified()}
         title="Delete all unverified users"
-        className="bg-red-500 p-2 rounded-md text-white cursor-pointer hover:bg-red-700 transition-all"
+        className={`${iconButtonClass} border-red-200 bg-white text-red-600 hover:bg-red-50`}
       >
-        <UserX />
+        <UserX size={16} />
       </button>
 
       <button
-        onClick={handleBlock}
+        type="button"
+        onClick={() => void handleBlock()}
         title="Block the user"
         disabled={disabledButton}
-        className={`p-2 rounded-md text-white  transition-all ${disabledButton ? "cursor-not-allowed bg-red-300" : "cursor-pointer bg-red-500 hover:bg-red-700 "}`}
+        className={`${baseButtonClass} border-slate-200 hover:border-red-200 bg-white text-slate-700 hover:text-red-600 ml-5`}
       >
         Block
       </button>
 
       <button
-        onClick={handleUnblock}
+        type="button"
+        onClick={() => void handleUnblock()}
         title="Unblock the user"
         disabled={disabledButton}
-        className={`p-2 rounded-md text-white  transition-all ${disabledButton ? "cursor-not-allowed bg-red-300" : "cursor-pointer bg-red-500 hover:bg-red-700 "}`}
+        className={`${iconButtonClass} border-slate-200 bg-white text-slate-700 hover:bg-slate-100`}
       >
-        <LockOpen />
+        <LockOpen size={16} />
       </button>
     </div>
   );
