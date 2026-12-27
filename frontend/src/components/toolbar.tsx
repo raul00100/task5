@@ -141,12 +141,15 @@ export default function ToolBar({
     }
   }
 
+  const disabledButton = selected.length === 0;
+
   return (
     <div className="flex flex-row items-center gap-5">
       <button
         onClick={handleDelete}
         title="Delete selected users"
-        className="bg-red-500 p-2 rounded-md text-white cursor-pointer hover:bg-red-700 transition-all"
+        disabled={disabledButton}
+        className={`p-2 rounded-md text-white  transition-all ${disabledButton ? "cursor-not-allowed bg-red-300" : "cursor-pointer bg-red-500 hover:bg-red-700 "}`}
       >
         <Trash />
       </button>
@@ -162,7 +165,8 @@ export default function ToolBar({
       <button
         onClick={handleBlock}
         title="Block the user"
-        className="bg-red-500 p-2 rounded-md text-white cursor-pointer hover:bg-red-700 transition-all"
+        disabled={disabledButton}
+        className={`p-2 rounded-md text-white  transition-all ${disabledButton ? "cursor-not-allowed bg-red-300" : "cursor-pointer bg-red-500 hover:bg-red-700 "}`}
       >
         Block
       </button>
@@ -170,7 +174,8 @@ export default function ToolBar({
       <button
         onClick={handleUnblock}
         title="Unblock the user"
-        className="bg-red-500 p-2 rounded-md text-white cursor-pointer hover:bg-red-700 transition-all"
+        disabled={disabledButton}
+        className={`p-2 rounded-md text-white  transition-all ${disabledButton ? "cursor-not-allowed bg-red-300" : "cursor-pointer bg-red-500 hover:bg-red-700 "}`}
       >
         <LockOpen />
       </button>

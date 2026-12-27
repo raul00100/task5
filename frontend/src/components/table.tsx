@@ -22,12 +22,28 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
 });
 
 export default function UserTable({ users, selected, setSelected }: Props) {
+  const userIds = users?.map((user) => user.id) ?? [];
+  const selectedAll =
+    userIds.length > 0 && userIds.every((id) => selected.includes(id));
+
+  const sortedUsersDefault = users?.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+
   return (
     <div className="w-full max-w-6xl overflow-x-auto">
       <table className="w-full min-w-max text-left [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2">
         <thead>
           <tr>
-            <th scope="col"></th>
+            <th scope="col">
+              <input
+                type="checkbox"
+                checked={selectedAll}
+                onChange={(event) =>
+                  setSelected(event.target.checked ? [...userIds] : [])
+                }
+              />
+            </th>
             <th scope="col">Name</th>
             <th scope="col">Email</th>
             <th scope="col">Last activity</th>
@@ -36,19 +52,19 @@ export default function UserTable({ users, selected, setSelected }: Props) {
           </tr>
         </thead>
         <tbody>
-          {users?.map((user) => (
+          {sortedUsersDefault?.map((user) => (
             <tr key={user.id}>
               <td>
                 <input
                   type="checkbox"
                   checked={selected.includes(user.id)}
-                  onChange={(event) => {
+                  onChange={(event) =>
                     setSelected((current) =>
                       event.target.checked
                         ? [...current, user.id]
-                        : current.filter((id) => id !== user.id),
-                    );
-                  }}
+                        : selected.filter((id) => user.id !== id),
+                    )
+                  }
                 />
               </td>
               <td>{user.name}</td>

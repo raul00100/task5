@@ -58,7 +58,7 @@ export default function HomePage({ userToken, setUserToken, id }: Props) {
   }, [userToken]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
+    <div className="flex flex-col items-center justify-center h-screen overflow-auto">
       {error && (
         <p role="alert" className="text-red-500">
           {error}
@@ -88,7 +88,7 @@ export default function HomePage({ userToken, setUserToken, id }: Props) {
           localStorage.removeItem("userToken");
           navigate("/login");
         }}
-        className="border border-black rounded px-3 py-1 cursor-pointer mt-20"
+        className="border border-black rounded px-3 py-1 cursor-pointer mt-10"
       >
         Log out
       </button>

@@ -6,7 +6,8 @@ type Props = {
   setUserToken: React.Dispatch<React.SetStateAction<string>>;
 };
 
-const inputStyle = "border border-black mt-1 mb-3 rounded-md px-2 py-1";
+const inputStyle =
+  "h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm outline-none transition-colors placeholder:text-slate-400 focus-visible:border-slate-400 focus-visible:ring-[3px] focus-visible:ring-slate-300/50";
 
 export default function Register({ setUserToken }: Props) {
   const [formData, setFormData] = useState({
@@ -64,65 +65,105 @@ export default function Register({ setUserToken }: Props) {
   }
 
   return (
-    <form
-      className="flex flex-col border-2 border-black rounded-2xl w-150 h-110 p-10"
-      onSubmit={handleSignUp}
-    >
-      <h1 className="text-xl font-medium mb-7 text-center ">
-        Create an account
-      </h1>
-
-      <label htmlFor="name">Name</label>
-      <input
-        type="text"
-        name="name"
-        id="name"
-        placeholder="Alex"
-        value={formData.name}
-        onChange={handleChange}
-        className={`${inputStyle}`}
-        required
-      />
-
-      <label htmlFor="email">Email</label>
-      <input
-        type="email"
-        name="email"
-        id="email"
-        placeholder="username@gmail.com"
-        value={formData.email}
-        onChange={handleChange}
-        className={`${inputStyle}`}
-        required
-      />
-
-      <label htmlFor="password">Password</label>
-      <input
-        type="password"
-        name="password"
-        id="password"
-        placeholder="********"
-        value={formData.password}
-        onChange={handleChange}
-        className={`${inputStyle}`}
-        required
-      />
-
-      <button
-        type="submit"
-        className="border border-black rounded-md py-1.5 mt-3 cursor-pointer hover:bg-black hover:text-white transition-all"
+    <main className="flex min-h-screen w-full items-center justify-center bg-slate-50 px-4 py-10">
+      <form
+        className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        onSubmit={handleSignUp}
       >
-        Register
-      </button>
+        <header className="mb-6 space-y-2 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
+            Create an account
+          </h1>
+          <p className="text-sm text-slate-500">
+            Enter your details to get started.
+          </p>
+        </header>
 
-      {error && <p className="text-red-500 mt-2">{error}</p>}
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <label
+              htmlFor="name"
+              className="text-sm font-medium text-slate-900"
+            >
+              Name
+            </label>
+            <input
+              type="text"
+              name="name"
+              id="name"
+              placeholder="Alex"
+              autoComplete="name"
+              value={formData.name}
+              onChange={handleChange}
+              className={inputStyle}
+              required
+            />
+          </div>
 
-      <Link
-        to="/login"
-        className="text-center underline hover:font-medium mt-8"
-      >
-        Aready have an account? Log in!
-      </Link>
-    </form>
+          <div className="space-y-2">
+            <label
+              htmlFor="email"
+              className="text-sm font-medium text-slate-900"
+            >
+              Email
+            </label>
+            <input
+              type="email"
+              name="email"
+              id="email"
+              placeholder="name@example.com"
+              autoComplete="email"
+              value={formData.email}
+              onChange={handleChange}
+              className={inputStyle}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="password"
+              className="text-sm font-medium text-slate-900"
+            >
+              Password
+            </label>
+            <input
+              type="password"
+              name="password"
+              id="password"
+              placeholder="Password"
+              autoComplete="new-password"
+              value={formData.password}
+              onChange={handleChange}
+              className={inputStyle}
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="h-10 w-full cursor-pointer rounded-md bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-400/50"
+          >
+            Create account
+          </button>
+        </div>
+
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Already have an account?
+          <Link
+            to="/login"
+            className="font-medium text-slate-900 underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
+        </p>
+      </form>
+    </main>
   );
 }

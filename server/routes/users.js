@@ -49,7 +49,7 @@ users.delete("/delete", checkAuth, async (req, res) => {
   }
 });
 
-users.delete("delete/unverified", checkAuth, async (req, res) => {
+users.delete("/delete/unverified", checkAuth, async (req, res) => {
   try {
     await prisma.user.deleteMany({
       where: { status: "unverified" },
