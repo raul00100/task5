@@ -81,7 +81,10 @@ export default function App() {
             path="/login"
             element={<Login setUserToken={setUserToken} />}
           />
-          <Route path="/verify" element={<VerifyEmail />} />
+          <Route
+            path="/verify"
+            element={<VerifyEmail authStatus={status} />}
+          />
           <Route
             path="/"
             element={

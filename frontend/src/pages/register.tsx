@@ -48,14 +48,17 @@ export default function Register({ setUserToken }: Props) {
         throw new Error(body.error ?? "Failed to sign up");
       }
 
-      const data: { token: string } = await response.json();
+      const data: { token: string; emailError?: string } =
+        await response.json();
 
       setUserToken(data.token);
       localStorage.setItem("userToken", data.token);
       navigate("/", {
-        state: {
-          notice: "Account created. A verification email is being sent.",
-        },
+        state: data.emailError
+          ? {
+              emailError: `Account created, but the verification email could not be sent: ${data.emailError}`,
+            }
+          : { notice: "Account created. Verification email sent." },
       });
     } catch (error) {
       setError(
@@ -155,7 +158,7 @@ export default function Register({ setUserToken }: Props) {
         </div>
 
         <p className="mt-6 text-center text-sm text-slate-500">
-          Already have an account?
+          Already have an account?{" "}
           <Link
             to="/login"
             className="font-medium text-slate-900 underline-offset-4 hover:underline"

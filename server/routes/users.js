@@ -39,10 +39,12 @@ users.delete("/delete", checkAuth, async (req, res) => {
   }
 
   try {
-    await prisma.user.deleteMany({
+    const result = await prisma.user.deleteMany({
       where: { id: { in: ids } },
     });
-    return res.sendStatus(204);
+    return res.json({
+      message: `${result.count} user(s) deleted.`,
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Could not delete user(s)" });
@@ -51,11 +53,15 @@ users.delete("/delete", checkAuth, async (req, res) => {
 
 users.delete("/delete/unverified", checkAuth, async (req, res) => {
   try {
-    await prisma.user.deleteMany({
+    const result = await prisma.user.deleteMany({
       where: { status: "unverified" },
     });
     return res.json({
       currentUserDeleted: req.user.status === "unverified",
+      message:
+        result.count === 0
+          ? "No unverified users to delete."
+          : `${result.count} unverified user(s) deleted.`,
     });
   } catch (error) {
     console.error(error);
@@ -77,12 +83,17 @@ users.patch("/block", checkAuth, async (req, res) => {
   }
 
   try {
-    await prisma.user.updateMany({
-      where: { id: { in: ids } },
+    const result = await prisma.user.updateMany({
+      where: { id: { in: ids }, isBlocked: false },
       data: { isBlocked: true },
     });
 
-    return res.sendStatus(204);
+    return res.json({
+      message:
+        result.count === 0
+          ? "None of the selected users were blocked."
+          : `${result.count} user(s) blocked.`,
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Could not block user(s)" });
@@ -109,10 +120,9 @@ users.patch("/unblock", checkAuth, async (req, res) => {
     });
 
     return res.json({
-      unblockedCount: result.count,
       message:
         result.count === 0
-          ? "None of the selected users were blocked."
+          ? "None of the selected users were unblocked."
           : `${result.count} user(s) unblocked.`,
     });
   } catch (error) {

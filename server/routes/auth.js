@@ -43,8 +43,12 @@ async function sendVerificationEmail(email, token) {
   });
 
   if (!response.ok) {
-    const details = await response.text();
-    throw new Error(`Resend email request failed (${response.status}): ${details}`);
+    const details = await response.json();
+    const message =
+      typeof details.message === "string"
+        ? details.message
+        : JSON.stringify(details);
+    throw new Error(`Resend email request failed (${response.status}): ${message}`);
   }
 }
 
@@ -105,11 +109,21 @@ auth.post("/register", async (req, res) => {
       expiresIn: "1h",
     });
 
-    void sendVerificationEmail(user.email, verificationToken).catch((error) => {
+    let emailError;
+    try {
+      await sendVerificationEmail(user.email, verificationToken);
+    } catch (error) {
       console.error("Could not send verification email:", error);
-    });
+      emailError =
+        error instanceof Error ? error.message : "Could not send verification email";
+    }
 
-    return res.status(201).json({ message: "Account created", user, token });
+    return res.status(201).json({
+      message: "Account created",
+      user,
+      token,
+      ...(emailError ? { emailError } : {}),
+    });
   } catch (error) {
     if (error.code === "P2002") {
       return res.status(409).json({

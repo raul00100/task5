@@ -64,8 +64,12 @@ export default function ToolBar({
 
       await ensureResponseOk(response, "Failed to delete user(s)");
 
+      const data: { message: string } = await response.json();
+
       if (selected.includes(id)) {
         handleLogOut();
+      } else {
+        setMessage(data.message);
       }
 
       loadUsers();
@@ -87,10 +91,13 @@ export default function ToolBar({
 
       await ensureResponseOk(response, "Failed to delete unverified user(s)");
 
-      const data: { currentUserDeleted: boolean } = await response.json();
+      const data: { currentUserDeleted: boolean; message: string } =
+        await response.json();
 
       if (data.currentUserDeleted) {
         handleLogOut();
+      } else {
+        setMessage(data.message);
       }
 
       loadUsers();
@@ -112,8 +119,12 @@ export default function ToolBar({
 
       await ensureResponseOk(response, "Failed to block the user(s)");
 
+      const data: { message: string } = await response.json();
+
       if (selected.includes(id)) {
         handleLogOut();
+      } else {
+        setMessage(data.message);
       }
 
       loadUsers();

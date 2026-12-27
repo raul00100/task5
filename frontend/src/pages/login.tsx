@@ -129,7 +129,7 @@ export default function Login({ setUserToken }: Props) {
         </div>
 
         <p className="mt-6 text-center text-sm text-slate-500">
-          Don't have an account?
+          Don't have an account?{" "}
           <Link
             to="/register"
             className="font-medium text-slate-900 underline-offset-4 hover:underline"

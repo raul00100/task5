@@ -30,6 +30,14 @@ type Props = {
 
 export default function HomePage({ userToken, setUserToken, id }: Props) {
   const location = useLocation();
+  const locationState = location.state;
+  const registrationEmailError =
+    typeof locationState === "object" &&
+    locationState !== null &&
+    "emailError" in locationState &&
+    typeof locationState.emailError === "string"
+      ? locationState.emailError
+      : "";
   const [users, setUsers] = useState<User[]>();
   const [error, setError] = useState("");
   const [message, setMessage] = useState(() => {
@@ -109,6 +117,14 @@ export default function HomePage({ userToken, setUserToken, id }: Props) {
             className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           >
             {error}
+          </p>
+        )}
+        {registrationEmailError && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            {registrationEmailError}
           </p>
         )}
         {message && (
