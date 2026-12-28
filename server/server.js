@@ -1,8 +1,12 @@
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import auth from "./routes/auth.js";
 import users from "./routes/users.js";
 
 const app = express();
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
+const frontendDirectory = path.resolve(serverDirectory, "../frontend/dist");
 
 const allowedOrigins = new Set([
   "http://localhost:5173",
@@ -39,15 +43,31 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use("/api/auth", auth);
 app.use("/api/users", users);
-
-app.get("/", (_req, res) => {
-  res.send("API is running");
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Not found" });
 });
+
+app.get("/health", (_req, res) => res.send("OK"));
+
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(frontendDirectory));
+  app.use((req, res, next) => {
+    if (req.method !== "GET") return next();
+    res.sendFile(path.join(frontendDirectory, "index.html"), (error) => {
+      if (error) next(error);
+    });
+  });
+} else {
+  app.get("/", (_req, res) => {
+    res.send("API is running");
+  });
+}
 
 if (!process.env.JWT_SECRET) {
   throw new Error("JWT_SECRET is missing from server");
 }
 
-app.listen(3000, () => {
-  console.log("API listening at http://localhost:3000");
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, () => {
+  console.log(`API listening on port ${port}`);
 });

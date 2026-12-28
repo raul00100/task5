@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: task5
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev --prefix frontend && npm run build --prefix frontend && npm ci --include=dev --prefix server && cd server && npx prisma generate
+    startCommand: cd server && node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
