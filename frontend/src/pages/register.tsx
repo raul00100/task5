@@ -16,6 +16,7 @@ export default function Register({ setUserToken }: Props) {
     password: "",
   });
   const [error, setError] = useState<string | null>(null);
+  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const navigate = useNavigate();
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -24,6 +25,7 @@ export default function Register({ setUserToken }: Props) {
 
   async function handleSignUp(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsCreatingAccount(true);
 
     try {
       if (!formData.name || !formData.email || !formData.password) {
@@ -64,6 +66,8 @@ export default function Register({ setUserToken }: Props) {
       setError(
         error instanceof Error ? error.message : "An unexpected error occurred",
       );
+    } finally {
+      setIsCreatingAccount(false);
     }
   }
 
@@ -151,9 +155,10 @@ export default function Register({ setUserToken }: Props) {
 
           <button
             type="submit"
+            disabled={isCreatingAccount}
             className="h-10 w-full cursor-pointer rounded-md bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-400/50"
           >
-            Create account
+            {isCreatingAccount ? "Creating account..." : "Create account"}
           </button>
         </div>
 

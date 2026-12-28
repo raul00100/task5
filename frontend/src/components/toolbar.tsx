@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { LockOpen, Trash2, UserX } from "lucide-react";
 import { useNavigate } from "react-router";
+
+type Action = "delete" | "deleteUnverified" | "block" | "unblock";
 
 type Props = {
   selected: string[];
@@ -46,6 +49,7 @@ export default function ToolBar({
   setUserToken,
 }: Props) {
   const navigate = useNavigate();
+  const [loadingAction, setLoadingAction] = useState<Action | null>(null);
 
   function handleLogOut() {
     setUserToken("");
@@ -54,6 +58,7 @@ export default function ToolBar({
   }
 
   async function handleDelete() {
+    setLoadingAction("delete");
     try {
       setError("");
       setMessage("");
@@ -72,15 +77,18 @@ export default function ToolBar({
         setMessage(data.message);
       }
 
-      loadUsers();
+      await loadUsers();
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "An unexpected error occurred",
       );
+    } finally {
+      setLoadingAction(null);
     }
   }
 
   async function handleUnverified() {
+    setLoadingAction("deleteUnverified");
     try {
       setError("");
       setMessage("");
@@ -100,15 +108,18 @@ export default function ToolBar({
         setMessage(data.message);
       }
 
-      loadUsers();
+      await loadUsers();
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "An unexpected error occurred",
       );
+    } finally {
+      setLoadingAction(null);
     }
   }
 
   async function handleBlock() {
+    setLoadingAction("block");
     try {
       setError("");
       setMessage("");
@@ -127,15 +138,18 @@ export default function ToolBar({
         setMessage(data.message);
       }
 
-      loadUsers();
+      await loadUsers();
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "An unexpected error occurred",
       );
+    } finally {
+      setLoadingAction(null);
     }
   }
 
   async function handleUnblock() {
+    setLoadingAction("unblock");
     try {
       setError("");
       setMessage("");
@@ -149,15 +163,18 @@ export default function ToolBar({
 
       const data: { message: string } = await response.json();
       setMessage(data.message);
-      loadUsers();
+      await loadUsers();
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "An unexpected error occurred",
       );
+    } finally {
+      setLoadingAction(null);
     }
   }
 
   const disabledButton = selected.length === 0;
+  const actionInProgress = loadingAction !== null;
   const baseButtonClass =
     "inline-flex h-11 cursor-pointer items-center justify-center rounded-md border px-3 text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-300/50 disabled:cursor-not-allowed disabled:opacity-50";
   const iconButtonClass =
@@ -169,39 +186,44 @@ export default function ToolBar({
         type="button"
         onClick={() => void handleDelete()}
         title="Delete selected users"
-        disabled={disabledButton}
-        className={`${iconButtonClass} border-red-200 bg-white text-red-600 hover:bg-red-50`}
+        disabled={disabledButton || actionInProgress}
+        className={`${loadingAction === "delete" ? baseButtonClass : iconButtonClass} border-red-200 bg-white text-red-600 hover:bg-red-50`}
       >
-        <Trash2 size={16} />
+        {loadingAction === "delete" ? "Deleting..." : <Trash2 size={16} />}
       </button>
 
       <button
         type="button"
         onClick={() => void handleUnverified()}
         title="Delete all unverified users"
-        className={`${iconButtonClass} border-red-200 bg-white text-red-600 hover:bg-red-50`}
+        disabled={actionInProgress}
+        className={`${baseButtonClass} border-red-200 bg-white text-red-600 hover:bg-red-50`}
       >
-        <UserX size={16} />
+        {loadingAction === "deleteUnverified" ? (
+          "Deleting..."
+        ) : (
+          <UserX size={16} />
+        )}
       </button>
 
       <button
         type="button"
         onClick={() => void handleBlock()}
         title="Block the user"
-        disabled={disabledButton}
+        disabled={disabledButton || actionInProgress}
         className={`${baseButtonClass} border-slate-200 hover:border-red-200 bg-white text-slate-700 hover:text-red-600 ml-5`}
       >
-        Block
+        {loadingAction === "block" ? "Blocking..." : "Block"}
       </button>
 
       <button
         type="button"
         onClick={() => void handleUnblock()}
         title="Unblock the user"
-        disabled={disabledButton}
-        className={`${iconButtonClass} border-slate-200 bg-white text-slate-700 hover:bg-slate-100`}
+        disabled={disabledButton || actionInProgress}
+        className={`${loadingAction === "unblock" ? baseButtonClass : iconButtonClass} border-slate-200 bg-white text-slate-700 hover:bg-slate-100`}
       >
-        <LockOpen size={16} />
+        {loadingAction === "unblock" ? "Unblocking..." : <LockOpen size={16} />}
       </button>
     </div>
   );

@@ -15,6 +15,7 @@ export default function Login({ setUserToken }: Props) {
     password: "",
   });
   const [error, setError] = useState<string | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const navigate = useNavigate();
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -23,6 +24,7 @@ export default function Login({ setUserToken }: Props) {
 
   async function handleSignUp(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSigningIn(true);
 
     try {
       if (!formData.email || !formData.password) {
@@ -55,6 +57,8 @@ export default function Login({ setUserToken }: Props) {
       setError(
         error instanceof Error ? error.message : "An unexpected error occurred",
       );
+    } finally {
+      setIsSigningIn(false);
     }
   }
 
@@ -122,9 +126,10 @@ export default function Login({ setUserToken }: Props) {
 
           <button
             type="submit"
+            disabled={isSigningIn}
             className="h-10 w-full cursor-pointer rounded-md bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-400/50"
           >
-            Sign in
+            {isSigningIn ? "Signing in..." : "Sign in"}
           </button>
         </div>
 
