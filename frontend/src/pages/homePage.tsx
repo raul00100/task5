@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, X } from "lucide-react";
 import UserTable, { type User } from "../components/table";
 import Toolbar from "../components/toolbar";
 
@@ -30,16 +30,17 @@ type Props = {
 
 export default function HomePage({ userToken, setUserToken, id }: Props) {
   const location = useLocation();
-  const locationState = location.state;
-  const registrationEmailError =
-    typeof locationState === "object" &&
-    locationState !== null &&
-    "emailError" in locationState &&
-    typeof locationState.emailError === "string"
-      ? locationState.emailError
-      : "";
   const [users, setUsers] = useState<User[]>();
   const [error, setError] = useState("");
+  const [registrationEmailError, setRegistrationEmailError] = useState(() => {
+    const state = location.state;
+    return typeof state === "object" &&
+      state !== null &&
+      "emailError" in state &&
+      typeof state.emailError === "string"
+      ? state.emailError
+      : "";
+  });
   const [message, setMessage] = useState(() => {
     const state = location.state;
     return typeof state === "object" &&
@@ -112,28 +113,46 @@ export default function HomePage({ userToken, setUserToken, id }: Props) {
         </header>
 
         {error && (
-          <p
+          <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           >
-            {error}
-          </p>
+            <p>{error}</p>
+            <button
+              onClick={() => setError("")}
+              className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-red-300/50"
+            >
+              <X size={16} />
+            </button>
+          </div>
         )}
         {registrationEmailError && (
-          <p
+          <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           >
-            {registrationEmailError}
-          </p>
+            <p>{registrationEmailError}</p>
+            <button
+              onClick={() => setRegistrationEmailError("")}
+              className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-red-300/50"
+            >
+              <X size={16} />
+            </button>
+          </div>
         )}
         {message && (
-          <p
+          <div
             role="status"
-            className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            className="flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
           >
-            {message}
-          </p>
+            <p>{message}</p>
+            <button
+              onClick={() => setMessage("")}
+              className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-emerald-300/50"
+            >
+              <X size={16} />
+            </button>
+          </div>
         )}
 
         <section className="sticky top-3 z-10 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:p-4">
