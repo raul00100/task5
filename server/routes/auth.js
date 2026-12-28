@@ -17,6 +17,7 @@ async function sendVerificationEmail(email, token) {
     );
   }
 
+  const from = RESEND_FROM_EMAIL.replace(/^(['"])(.*)\1$/, "$2");
   const verificationUrl = new URL("/verify", FRONTEND_URL);
   if (!["http:", "https:"].includes(verificationUrl.protocol)) {
     throw new Error("FRONTEND_URL must use HTTP or HTTPS");
@@ -34,7 +35,7 @@ async function sendVerificationEmail(email, token) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: RESEND_FROM_EMAIL,
+      from,
       to: [email],
       subject: "Verify your email address",
       html: `<p>Confirm your email address:</p><p><a href="${escapedVerificationUrl}">Verify email</a></p><p>This link expires in 24 hours.</p>`,

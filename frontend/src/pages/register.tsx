@@ -56,7 +56,7 @@ export default function Register({ setUserToken }: Props) {
       navigate("/", {
         state: data.emailError
           ? {
-              emailError: `Account created, but the verification email could not be sent: Configure your email in Resend to verify an account`,
+              emailError: `Account created, but the verification email could not be sent: ${data.emailError}`,
             }
           : { notice: "Account created. Verification email sent." },
       });
